@@ -1,0 +1,12 @@
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.list
+*.map
+*.su
+.metadata/
+.settings/
