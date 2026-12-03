@@ -26,9 +26,8 @@ void traffic_set(uint8_t road, TrafficColor_t color) {
 }
 
 void traffic_set_both(TrafficColor_t road1_color, TrafficColor_t road2_color) {
-    // Khóa an toàn phần cứng: không bao giờ xuất đồng thời 2 tuyến đều Xanh hoặc đều Vàng
-    if ((road1_color == TL_GREEN && road2_color == TL_GREEN) ||
-        (road1_color == TL_AMBER && road2_color == TL_AMBER)) {
+    /* Khoa lien dong an toan: khong bao gio xuat dong thoi 2 tuyen deu Xanh */
+    if (road1_color == TL_GREEN && road2_color == TL_GREEN) {
         road1_color = TL_RED;
         road2_color = TL_RED;
     }

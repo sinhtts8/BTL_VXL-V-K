@@ -19,6 +19,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
 #include "scheduler.h"
 #include "software_timer.h"
 #include "button.h"
@@ -29,10 +32,6 @@
 #include "fsm_automatic.h"
 #include "fsm_manual.h"
 #include "fsm_tuning.h"
-
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
-
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -110,14 +109,14 @@ int main(void)
   lcd_init();
   dht20_init();
   SCH_Init();
-  SCH_Add_Task(timer_run_task,    0, 1);    // Mỗi 10ms cập nhật software timer
-  SCH_Add_Task(button_read_task,  0, 1);    // Mỗi 10ms quét & chống dội nút nhấn
-  SCH_Add_Task(fsm_automatic_run, 1, 2);    // Mỗi 20ms chạy FSM Automatic
-  SCH_Add_Task(fsm_manual_run,    1, 2);    // Mỗi 20ms chạy FSM Manual
-  SCH_Add_Task(fsm_tuning_run,    1, 2);    // Mỗi 20ms chạy FSM Tuning
-  SCH_Add_Task(dht20_read_task,   5, 50);   // Mỗi 500ms kích hoạt / đ�?c DHT20
+  SCH_Add_Task(timer_run_task,     0, 1);    // 10 ms: software timer
+  SCH_Add_Task(button_read_task,   0, 1);    // 10 ms: quet & chong doi nut nhan
+  SCH_Add_Task(fsm_automatic_run,  1, 2);    // 20 ms: FSM Automatic
+  SCH_Add_Task(fsm_manual_run,     1, 2);    // 20 ms: FSM Manual
+  SCH_Add_Task(fsm_tuning_run,     1, 2);    // 20 ms: FSM Tuning
+  SCH_Add_Task(dht20_trigger_task, 5, 200);  // 2000 ms: kich do DHT20 (dat one-shot 100 ms doc)
 
-  // Bắt đầu ngắt Timer 2 (10ms)
+  // Bat dau ngat Timer 2 (10ms)
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
@@ -126,8 +125,9 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-	  SCH_Dispatch_Tasks();
+
     /* USER CODE BEGIN 3 */
+    SCH_Dispatch_Tasks();
   }
   /* USER CODE END 3 */
 }
@@ -224,7 +224,7 @@ static void MX_TIM2_Init(void)
   htim2.Instance = TIM2;
   htim2.Init.Prescaler = 6399;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 9;
+  htim2.Init.Period = 99;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
@@ -325,19 +325,19 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : BTN_3_Pin */
   GPIO_InitStruct.Pin = BTN_3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_3_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : BTN_1_Pin BTN_2_Pin */
   GPIO_InitStruct.Pin = BTN_1_Pin|BTN_2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : BTN_4_Pin */
   GPIO_InitStruct.Pin = BTN_4_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_4_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
